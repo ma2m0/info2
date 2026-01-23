@@ -22,6 +22,7 @@ class Money:
         self.x = pyxel.rndi(80, 120) # x座標をランダムに初期化
         self.y = pyxel.rndi(-160, -10) # y座標をランダムに初期化
         self.type = pyxel.rndi(1, 4)  # self.typeを1,2,3,4のいずれかで初期化する
+        self.caught = False  # 取得済みかどうかのフラグ
 
     # Moneyクラスの移動メソッド
     def update(self):
@@ -59,11 +60,11 @@ class GhostSAVE:
         pyxel.blt(self.x - 8, 180 - 8, 0, 0, 0, 16, 16, 6) # GhostSAVEの描画メソッド
 
     def catch(self, money): # Moneyとの当たり判定メソッド
-        if money.y >= 207:# y座標が207以上の場合
+        if money.y >= 207 and not money.caught:  # 取得済みでない場合のみ判定
             if self.x - 8 < money.x < self.x + 8: # x座標がGhostSAVEの幅内にある場合
+                money.caught = True  # 取得済みフラグを立てる
                 return True # 当たった場合はTrueを返す
-        else:
-            return False # 当たらなかった場合はFalseを返す
+        return False # 当たらなかった場合はFalseを返す
 
 
 # GhostCOMBATのクラス定義
@@ -200,30 +201,18 @@ class App:
             if self.ghostsave.catch(m):
                 # タイプごとにスコアを変える
                 if m.type == 1:
-                    pyxel.sound(0).set(
-                        "c3e3g3",  # Notes (音階)
-                        "s",  # Tones (音色)
-                        "457",  # Volumes (音量)
-                        "nnf",  # Effects (エフェクト)
-                        3,  # Speed (速度),
-                    )
-                    pyxel.play(0, 0)  # コイン取得音を再生
                     self.score += 3000
                 elif m.type == 2:
-                    pyxel.sound(1).set("f2c2", "s", "64", "s", 4)
-                    pyxel.play(0, 1)
                     self.score -= 1000
                 elif m.type == 3:
-                    pyxel.sound(1).set("f2c2", "s", "64", "s", 4)
-                    pyxel.play(0, 1)
                     self.score -= 2000
                 elif m.type == 4:
-                    pyxel.sound(1).set("f2c2", "s", "64", "s", 4)
-                    pyxel.play(0, 1)
                     self.score -= 2000
+                # 取得後、新しいコインを生成
                 m.x = pyxel.rndi(50, 150)
                 m.y = pyxel.rndi(-160, -10)
                 m.type = pyxel.rndi(1, 4)
+                m.caught = False  # 新しいコインなのでフラグをリセット
 
         if pyxel.frame_count % 30 == 0:
             self.time -= 1
@@ -244,7 +233,7 @@ class App:
                 Coin(self.ghostcombat.x, self.ghostcombat.y)
                 self.ammo -= 100  # 残弾を1つ減らす
 
-        # ★修正: リストを操作するため、コピー[:]を使ってループする（バグ回避）
+        # リストを操作するため、コピー[:]を使ってループする（バグ回避）
         for coin in coins[:]: # すべての Coin を移動・当たり判定する
             coin.update() # Coinの移動
             self.boss.update(coin) # Bossへの当たり判定
