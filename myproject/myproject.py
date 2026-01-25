@@ -54,7 +54,14 @@ class GhostSAVE:
         self.x = 0# GhostSAVEの初期化
 
     def move(self):
-        self.x = pyxel.mouse_x # GhostSAVEの移動メソッド
+        # GhostSAVEの移動メソッド
+        # 水色の範囲(40-160)に合わせて移動範囲を制限
+        if pyxel.mouse_x < 48:
+            self.x = 48
+        elif pyxel.mouse_x > 152:
+            self.x = 152
+        else:
+            self.x = pyxel.mouse_x
 
     def draw(self):
         pyxel.blt(self.x - 8, 180 - 8, 0, 0, 0, 16, 16, 6) # GhostSAVEの描画メソッド
