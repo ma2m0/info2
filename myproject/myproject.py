@@ -30,11 +30,14 @@ class Money:
         if self.y >= 210:
             # 画面下に到達したらリスポーン
             self.x = pyxel.rndi(80, 120)
-            self.y = pyxel.rndi(-160, -10) 
+            self.y = pyxel.rndi(-160, -10)
             self.type = pyxel.rndi(1, 4) # typeも再設定
+            self.caught = False
 
     # Moneyクラスの描画メソッド
     def draw(self):
+        if self.caught:
+            return
         if self.type == 1:
             pyxel.blt(self.x - 8, self.y - 8, 1, 0, 0, 16, 16, 6)
 
@@ -67,10 +70,12 @@ class GhostSAVE:
         pyxel.blt(self.x - 8, 180 - 8, 0, 0, 0, 16, 16, 6) # GhostSAVEの描画メソッド
 
     def catch(self, money): # Moneyとの当たり判定メソッド
-        if money.y >= 207 and not money.caught:  # 取得済みでない場合のみ判定
-            if self.x - 8 < money.x < self.x + 8: # x座標がGhostSAVEの幅内にある場合
-                money.caught = True  # 取得済みフラグを立てる
-                return True # 当たった場合はTrueを返す
+        # GhostSAVEとMoneyの当たり判定
+        if (not money.caught and
+            abs(self.x - money.x) < 14 and # x座標の判定(重なり)
+            abs(180 - money.y) < 14):      # y座標の判定(GhostSAVEのyは180固定)
+            money.caught = True  # 取得済みフラグを立てる
+            return True # 当たった場合はTrueを返す
         return False # 当たらなかった場合はFalseを返す
 
 
@@ -215,11 +220,6 @@ class App:
                     self.score -= 2000
                 elif m.type == 4:
                     self.score -= 2000
-                # 取得後、新しいコインを生成
-                m.x = pyxel.rndi(50, 150)
-                m.y = pyxel.rndi(-160, -10)
-                m.type = pyxel.rndi(1, 4)
-                m.caught = False  # 新しいコインなのでフラグをリセット
 
         if pyxel.frame_count % 30 == 0:
             self.time -= 1
